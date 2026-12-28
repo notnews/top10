@@ -22,16 +22,18 @@ The original notes report homepage snapshot counts of 31,129 for NYT, 15,573 for
 
 ## Column dictionary
 
-Each Parquet row is one story observed on a particular page or list. Repeated URLs across captures are retained.
+Each Parquet row represents a listed link. Keep `src_list` when comparing lists. For example, NYT's `nyt_searched` links lead to search results and `nyt_movies` links lead to movie pages. For article counts, verify that the targets are articles first.
+
+Within a newly parsed page or list, the parser keeps the first labeled link for each distinct resolved URL. Query strings and fragments can distinguish URLs for the same story. Repeated URLs across captures are retained.
 
 | Columns | Type | Description |
 |---|---|---|
 | `site` | string | Source code supplied to the parser or historical CSV `src` value |
 | `list_kind`, `src_list` | string | Page/list type and supplied list context, such as `most-viewed`; unknown context remains null |
 | `observed_date`, `observed_time` | date, string | Capture date and time, not article publication time; a timezone is not inferred |
-| `position` | int32 | Position within the matched links or the supplied legacy `order` value |
+| `position` | int32 | Position among retained links or the supplied legacy `order` value (unreliable for homepage rank) |
 | `position_kind` | string | `document_order`, `response_order`, or `legacy_order` |
-| `url` | string | Original article URL for newly parsed records; unchanged URL value for legacy CSVs, which may contain archive URLs |
+| `url` | string | Resolved target URL for newly parsed records; unchanged URL value for legacy CSVs, which may contain archive URLs |
 | `archive_url` | string | Explicit Wayback link found in the page, if any |
 | `link_text` | string | Anchor text, with whitespace normalized and punctuation preserved |
 | `source_file`, `source_sha256` | string | Input file and, for newly parsed captures, SHA-256 of its decompressed content |
@@ -79,7 +81,7 @@ uv run top10-news parse data/nyt_20121022_004730.html.gz --site nyt_viewed --kin
 
 The parser reads capture dates from filenames ending in `_YYYYMMDD_HHMMSS.html[.gz]` or `_YYYYMMDDHHMMSS.html[.gz]`. Supply `--date YYYY-MM-DD` and optionally `--time HH:MM:SS` for other names. Page kinds are `homepage`, `politics_homepage`, `popular`, and `nyt_jsonp`. Use `--site nyt` for saved NYT JSON/JSONP responses.
 
-Resume skips successful observations while preserving the same story on different dates or lists. It repairs an interrupted final JSONL line; malformed complete lines remain errors. Per-file failures go to an adjacent `.failures.jsonl` file and cause a nonzero exit status.
+Resume skips successful observations while preserving the same URL on different dates or lists. It repairs an interrupted final JSONL line; malformed complete lines remain errors. Per-file failures go to an adjacent `.failures.jsonl` file and cause a nonzero exit status.
 
 To retrieve the specific archive capture used by the smoke example:
 
