@@ -62,7 +62,7 @@ The [historical implementation](https://github.com/notnews/top10/tree/1fa99a1e85
 
 ## Usage
 
-Python 3.12 or later and [uv](https://docs.astral.sh/uv/) are required. Run commands from the repository root and keep downloaded inputs and generated outputs under ignored `data/`.
+Python 3.14 or later and [uv](https://docs.astral.sh/uv/) are required. Run commands from the repository root and keep downloaded inputs and generated outputs under ignored `data/`.
 
 ### Install
 
